@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Email signature</title>
+<!-- Email reply footer, 120px tall at 1x, as wide as its text. Not part of the site build.
+     Render with: node marketing/email/render.mjs
+     Light is white with almost no side padding, so it lines up with the email's text;
+     dark is the site's dark grey, padded like a card. -->
+<link rel="stylesheet" href="/src/styles/fonts.css" />
+<link rel="stylesheet" href="/src/styles/tokens.css" />
+<style>
+  :root { --sig-bg: #FFFFFF; --rule: var(--line-strong); --name: var(--ink); --role: var(--accent-deep); --meta: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
+  @media (prefers-color-scheme: dark) {
+    :root { --sig-bg: var(--night); --rule: rgba(243, 245, 242, 0.22); --name: var(--paper); --role: var(--accent-bright); --meta: color-mix(in srgb, var(--paper) 78%, var(--night)); }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  :root { --pad: 4px; }
+  @media (prefers-color-scheme: dark) { :root { --pad: 20px; } }
+  html { width: 600px; height: 120px; overflow: hidden; }
+  body { width: max-content; height: 120px; background: var(--sig-bg); font-family: var(--sans); -webkit-font-smoothing: antialiased; display: flex; align-items: center; padding: 0 calc(var(--pad) + 4px) 0 var(--pad); gap: 20px; }
+  svg { flex: none; width: 58px; height: 60px; }
+  .mark-fill { fill: var(--accent); opacity: 0.4; }
+  .mark-stroke { stroke: var(--accent); }
+  .rule { flex: none; width: 1.5px; height: 76px; background: var(--rule); }
+  .name { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--name); }
+  .role { margin-top: 2px; font-family: var(--mono); font-size: 14.5px; font-weight: 500; letter-spacing: 0.01em; color: var(--role); }
+  .meta { margin-top: 9px; font-size: 14.5px; font-weight: 500; color: var(--meta); white-space: nowrap; }
+  .meta i { font-style: normal; margin: 0 7px; opacity: 0.6; }
+</style>
+</head>
+<body>
+  <!-- The flask from the site's header and public/brand/mancolabs-logo.svg. -->
+  <svg viewBox="287 41 106 109" fill="none" aria-hidden="true"><path d="M 308,112 C 320,121 358,104 373,112 L 386,138 Q 389,145 377,145 L 303,145 Q 291,145 295,138 Z" class="mark-fill"/><path d="M 323,45 L 323,80 L 295,138 Q 291,145 303,145 L 377,145 Q 389,145 386,138 L 357,80 L 357,45" class="mark-stroke" stroke-width="8" stroke-linejoin="round"/></svg>
+  <span class="rule"></span>
+  <div>
+    <p class="name">Ethan Manco</p>
+    <p class="role">Founder, Manco Labs</p>
+    <p class="meta">mancolabs.dev<i>·</i>(318) 642-4582</p>
+  </div>
+</body>
+</html>
