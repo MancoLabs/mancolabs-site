@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Email logo</title>
+<!-- The flask with "Manco Labs" under it, for the email signature. Not part of the site build.
+     Render with: node marketing/email/render.mjs
+     ?on=dark sets the name in the site's light paper color, for dark backgrounds. -->
+<link rel="stylesheet" href="/src/styles/fonts.css" />
+<link rel="stylesheet" href="/src/styles/tokens.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  body { display: inline-flex; flex-direction: column; align-items: center; gap: 16px; padding: 6px 4px; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  /* Same flask and colors as the site's header and public/brand/mancolabs-logo.svg. */
+  svg { width: 96px; height: 99px; }
+  .mark-fill { fill: var(--accent); opacity: 0.4; }
+  .mark-stroke { stroke: var(--accent); }
+  p { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: var(--ink); white-space: nowrap; }
+  .on-dark p { color: var(--paper); }
+</style>
+</head>
+<body>
+  <svg viewBox="287 41 106 109" fill="none" aria-hidden="true"><path d="M 308,112 C 320,121 358,104 373,112 L 386,138 Q 389,145 377,145 L 303,145 Q 291,145 295,138 Z" class="mark-fill"/><path d="M 323,45 L 323,80 L 295,138 Q 291,145 303,145 L 377,145 Q 389,145 386,138 L 357,80 L 357,45" class="mark-stroke" stroke-width="8" stroke-linejoin="round"/></svg>
+  <p>Manco Labs</p>
+  <script>if (new URLSearchParams(location.search).get('on') === 'dark') document.body.classList.add('on-dark');</script>
+</body>
+</html>

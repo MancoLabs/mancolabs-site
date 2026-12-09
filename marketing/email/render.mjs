@@ -1,7 +1,11 @@
-// Renders the email reply footer from signature.html, in light and dark:
-// signature-<scheme>@2x.png (for sharp screens; show it at half size) and signature-<scheme>.png (1x),
-// each 120px tall at 1x and as wide as the text.
-// Usage: node marketing/email/render.mjs [light|dark]
+// Renders the email signature images, all with transparent backgrounds:
+//   logo.png            the flask with "Manco Labs" under it, dark text (for normal, white emails)
+//   logo-on-dark.png    the same with light text, for dark backgrounds
+//   icon-<name>.png     phone, mail, and globe icons from Lucide (icons/, ISC license), 64x64,
+//                       in the site's deep green (#4A7550), plus icon-<name>-light.png in the
+//                       flask's lighter green (#7AAD80), which reads better on dark backgrounds.
+// Show the logo at about 120px wide and the icons at 16px; the files are larger so they stay sharp.
+// Usage: node marketing/email/render.mjs
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { createServer } from 'node:http';
@@ -11,9 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
-const SCHEMES = process.argv.slice(2).filter((a) => a === 'light' || a === 'dark');
-if (!SCHEMES.length) SCHEMES.push('light', 'dark');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2' };
+const GREENS = { '': '#4A7550', '-light': '#7AAD80' }; // --accent-deep and --accent in src/styles/tokens.css
 
 // Serve the repo, falling back to public/ the way Vite does, so /fonts/ resolves.
 const server = createServer(async (req, res) => {
@@ -28,27 +31,29 @@ const server = createServer(async (req, res) => {
   res.writeHead(404).end();
 }).listen(0);
 const port = server.address().port;
-
 const browser = await chromium.launch({ channel: 'chrome' });
-let problems = 0;
-for (const scheme of SCHEMES) {
-  const page = await browser.newPage({ viewport: { width: 600, height: 120 }, deviceScaleFactor: 2, colorScheme: scheme });
-  await page.goto(`http://localhost:${port}/marketing/email/signature.html`, { waitUntil: 'load' });
+
+// 1. The logo, at 4x so it stays sharp when shrunk.
+for (const [on, out] of [['light', 'logo.png'], ['dark', 'logo-on-dark.png']]) {
+  const page = await browser.newPage({ viewport: { width: 600, height: 400 }, deviceScaleFactor: 4 });
+  await page.goto(`http://localhost:${port}/marketing/email/logo.html?on=${on}`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  // The text must stay inside the body, and the site's fonts must have loaded.
-  const check = await page.evaluate(() => ({
-    right: Math.max(...[...document.querySelectorAll('p')].map((p) => p.getBoundingClientRect().right)),
-    width: Math.ceil(document.body.getBoundingClientRect().width),
-    fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
-  }));
-  const ok = check.right <= check.width && check.width < 600 && check.fonts.some((f) => f.includes('Inter'));
-  if (!ok) problems++;
-  const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: check.width, height: 120 } });
-  await sharp(png).png({ compressionLevel: 9 }).toFile(join(HERE, `signature-${scheme}@2x.png`));
-  const small = await sharp(png).resize({ width: check.width, kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toFile(join(HERE, `signature-${scheme}.png`));
-  console.log(`${scheme}: ${check.width}x120 (2x ${check.width * 2}x240), fonts ${[...new Set(check.fonts)].join(', ')}, 1x ${Math.round(small.size / 1024)} KB${ok ? '' : ' | PROBLEM'}`);
+  const fonts = await page.evaluate(() => [...document.fonts].some((f) => f.family === 'Inter' && f.status === 'loaded'));
+  if (!fonts) throw new Error('Inter did not load');
+  const png = await page.locator('body').screenshot({ omitBackground: true });
+  const info = await sharp(png).png({ compressionLevel: 9 }).toFile(join(HERE, out));
+  console.log(`${out}: ${info.width}x${info.height}`);
   await page.close();
+}
+
+// 2. The icons: Lucide's own SVGs, recolored and rasterized.
+for (const name of ['phone', 'mail', 'globe']) {
+  const svg = await readFile(join(HERE, 'icons', `${name}.svg`), 'utf8');
+  for (const [suffix, color] of Object.entries(GREENS)) {
+    const colored = svg.replace(/<!--.*?-->/s, '').replace('stroke="currentColor"', `stroke="${color}"`).replace(/width="24"\s+height="24"/, 'width="64" height="64"');
+    const info = await sharp(Buffer.from(colored), { density: 72 * (64 / 24) }).resize(64, 64).png({ compressionLevel: 9 }).toFile(join(HERE, `icon-${name}${suffix}.png`));
+    console.log(`icon-${name}${suffix}.png: ${info.width}x${info.height}`);
+  }
 }
 await browser.close();
 server.close();
-if (problems) process.exitCode = 1;
