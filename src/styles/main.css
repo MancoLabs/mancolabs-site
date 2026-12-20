@@ -684,8 +684,8 @@ main, .site-footer { position: relative; z-index: 1; }
     margin-inline: calc((100% - var(--grid-w)) / 2);
   }
 }
-/* Five cards: the featured one (CHEN) fills the top row, so the other four sit
-   below as two rows of two, or four across on wide screens, and no card is ever
+/* Six cards: the two featured ones (CHEN and Tiger Grain Woodworks) each fill a
+   row, so the other four sit below as two rows of two, or four across on wide screens, and no card is ever
    alone on a row. Screenshot beside the text from 1000px; stacked under that. */
 @media (min-width: 641px) { .work-feature { grid-column: 1 / -1; } }
 @media (min-width: 1000px) {

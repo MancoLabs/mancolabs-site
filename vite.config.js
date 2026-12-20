@@ -16,6 +16,7 @@ const PAGES = {
   main: 'index.html',
   notFound: '404.html',
   chen: 'work/chen/index.html',
+  tigerGrain: 'work/tiger-grain-woodworks/index.html',
   analemma: 'work/analemma/index.html',
   minicine: 'work/minicine/index.html',
   werla: 'work/werla/index.html',
