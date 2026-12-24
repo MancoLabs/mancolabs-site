@@ -5,7 +5,7 @@
 <title>LinkedIn Featured thumbnail</title>
 <!-- LinkedIn Featured thumbnails, 1200x627 (1.91:1, LinkedIn's link preview shape). Not part of the site build.
      Render with: node marketing/linkedin/render-featured.mjs
-     ?slug=chen (or werla, analemma, minicine, graffiti-grimoire)   a case study: the site's own screenshots
+     ?slug=chen (or tiger-grain-woodworks, werla, analemma, minicine, graffiti-grimoire)   a case study: the site's own screenshots
      ?slug=launch                                                   /launch/: the Upwork cover's sketch-to-live art
      ?slug=government                                               /government/: what the ADA rule covers
      All text comes from the pages themselves. -->
@@ -71,6 +71,7 @@
   // Case studies: the title and subtitle are the page's own h1 and subtitle.
   const WORK = {
     chen: { title: 'CHEN', sub: 'Full rebuild, online donations, tickets, and memberships', host: 'chennwla.org' },
+    'tiger-grain-woodworks': { title: 'Tiger Grain<br>Woodworks', sub: 'Shopify online store, design and setup', host: 'tigergrainwoodworks.com', style: '--h1:74px' },
     werla: { title: 'WERLA', sub: 'Volunteer work: speed fixes and a full redesign', host: 'werla.net' },
     analemma: { title: 'Analemma', sub: 'Design, build, and ongoing maintenance', host: 'analemma.us' },
     minicine: { title: 'minicine?', sub: 'Framework upgrades, security, and new features', host: 'minicine.org' },
@@ -84,7 +85,7 @@
   let html;
   if (WORK[slug]) {
     const w = WORK[slug];
-    html = text('Work', w.title, w.sub, 420) +
+    html = text('Work', w.title, w.sub, 420, w.style) +
       `<div class="browser" style="left:540px;top:86px;width:600px"><div class="bar"><i></i><i></i><i></i><b>${w.host}</b></div><img src="${asset('live-desktop-1600.webp')}" alt=""></div>` +
       `<div class="phone" style="left:1012px;top:250px;width:150px"><img src="${asset('live-mobile-600.webp')}" alt=""></div>`;
   } else if (slug === 'launch') {

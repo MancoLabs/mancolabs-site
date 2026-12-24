@@ -13,7 +13,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const OUT = join(HERE, 'featured');
 const PREVIEW = join(ROOT, '.cache/review/linkedin-featured');
-const ALL = ['chen', 'launch', 'government', 'werla', 'analemma', 'minicine', 'graffiti-grimoire'];
+const ALL = ['chen', 'tiger-grain-woodworks', 'launch', 'government', 'werla', 'analemma', 'minicine', 'graffiti-grimoire'];
 const ARGS = process.argv.slice(2);
 const SCHEMES = ARGS.filter((a) => a === 'light' || a === 'dark');
 if (!SCHEMES.length) SCHEMES.push('light', 'dark');
