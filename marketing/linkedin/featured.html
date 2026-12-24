@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LinkedIn Featured thumbnail</title>
+<!-- LinkedIn Featured thumbnails, 1200x627 (1.91:1, LinkedIn's link preview shape). Not part of the site build.
+     Render with: node marketing/linkedin/render-featured.mjs
+     ?slug=chen (or werla, analemma, minicine, graffiti-grimoire)   a case study: the site's own screenshots
+     ?slug=launch                                                   /launch/: the Upwork cover's sketch-to-live art
+     ?slug=government                                               /government/: what the ADA rule covers
+     All text comes from the pages themselves. -->
+<link rel="stylesheet" href="/src/styles/fonts.css" />
+<link rel="stylesheet" href="/src/styles/tokens.css" />
+<style>
+  :root {
+    --panel: var(--paper-2);
+    --win: var(--paper);
+    --win-bar: color-mix(in srgb, var(--paper-2) 55%, var(--paper));
+    --ui-faint: var(--ink-faint);
+    --frame: var(--line-strong);
+    --drop: rgba(26, 36, 32, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --panel: var(--surface);
+      --win: var(--bg);
+      --win-bar: var(--band);
+      --ui-faint: color-mix(in srgb, var(--paper) 40%, var(--night));
+      --frame: rgba(243, 245, 242, 0.22);
+      --drop: rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 627px; overflow: hidden; }
+  body { position: relative; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  .text { position: absolute; left: 64px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .eyebrow { font-family: var(--mono); font-weight: 500; font-size: 26px; letter-spacing: 0.01em; color: var(--text-2); }
+  h1 { font-size: var(--h1, 84px); line-height: 1.0; font-weight: 700; letter-spacing: -0.04em; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--text-display); }
+  .sub { font-size: 29px; line-height: 1.3; color: var(--text); opacity: 0.85; }
+
+  /* Case studies: desktop in a browser frame with the site's address, phone overlapping its corner. */
+  .browser { position: absolute; border: 1.5px solid var(--frame); border-radius: 12px; overflow: hidden; background: var(--win); box-shadow: 12px 14px 0 var(--drop); }
+  .bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; background: var(--win-bar); border-bottom: 1.5px solid var(--frame); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+  .bar b { margin-left: 12px; padding: 0 14px; height: 20px; line-height: 20px; border-radius: 10px; background: var(--win); font: 500 13px var(--mono); color: var(--text-2); }
+  .browser img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .phone { position: absolute; border: 7px solid var(--ink); border-radius: 26px; overflow: hidden; background: var(--ink); box-shadow: 12px 14px 0 var(--drop); }
+  .phone img { display: block; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 19px; }
+  @media (prefers-color-scheme: dark) { .phone { border-color: color-mix(in srgb, var(--paper) 18%, var(--night)); background: color-mix(in srgb, var(--paper) 18%, var(--night)); } }
+
+  /* Launch: the Upwork cover's art panel, reused as is. */
+  .art { position: absolute; overflow: hidden; border-radius: 22px; }
+  .art iframe { position: absolute; border: 0; width: 1600px; height: 1200px; transform-origin: 0 0; }
+
+  /* Government: a page being checked against what the rule covers. */
+  .check { position: absolute; left: 724px; top: 156px; width: 412px; }
+  .check .browser { position: relative; }
+  .check ul { list-style: none; padding: 22px 26px 26px; display: grid; gap: 16px; }
+  .check li { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .check li svg { flex: none; width: 40px; height: 40px; }
+  .badge { position: absolute; right: -22px; top: -30px; display: flex; align-items: center; height: 58px; padding: 0 24px; border-radius: 29px; background: var(--accent-text); color: var(--bg); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+</style>
+</head>
+<body>
+<script>
+  const slug = new URLSearchParams(location.search).get('slug');
+  const asset = (name) => `/src/assets/work/${slug}/${name}`;
+
+  // Case studies: the title and subtitle are the page's own h1 and subtitle.
+  const WORK = {
+    chen: { title: 'CHEN', sub: 'Full rebuild, online donations, tickets, and memberships', host: 'chennwla.org' },
+    werla: { title: 'WERLA', sub: 'Volunteer work: speed fixes and a full redesign', host: 'werla.net' },
+    analemma: { title: 'Analemma', sub: 'Design, build, and ongoing maintenance', host: 'analemma.us' },
+    minicine: { title: 'minicine?', sub: 'Framework upgrades, security, and new features', host: 'minicine.org' },
+    'graffiti-grimoire': { title: 'Graffiti<br>Grimoire', sub: 'Design and build', host: 'graffitigrimoire.com' },
+  };
+
+  const text = (eyebrow, title, sub, width, style = '') =>
+    `<div class="text" style="width:${width}px;${style}"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
+  const tick = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent-text)"/><path d="M11 20.5l6 6 12-13" fill="none" stroke="var(--bg)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  let html;
+  if (WORK[slug]) {
+    const w = WORK[slug];
+    html = text('Work', w.title, w.sub, 420) +
+      `<div class="browser" style="left:540px;top:86px;width:600px"><div class="bar"><i></i><i></i><i></i><b>${w.host}</b></div><img src="${asset('live-desktop-1600.webp')}" alt=""></div>` +
+      `<div class="phone" style="left:1012px;top:250px;width:150px"><img src="${asset('live-mobile-600.webp')}" alt=""></div>`;
+  } else if (slug === 'launch') {
+    // The cover's art panel spans x 64 to 1536 and y 552 to 1136 at 1600x1200.
+    // The headline sits above it, so the art can run wide.
+    const s = 0.5, x = 64, y = 552, w = 1472, h = 584;
+    html = text('Launch your AI app', 'Built it with AI?<br><em>Let’s make it real.</em>', '', 1072, 'top:52px;bottom:auto;gap:14px') +
+      `<div class="art" style="left:${1136 - w * s}px;top:${575 - h * s}px;width:${w * s}px;height:${h * s}px">` +
+      `<iframe src="/marketing/upwork/cover.html" style="left:${-x * s}px;top:${-y * s}px;transform:scale(${s})" tabindex="-1"></iframe></div>`;
+  } else if (slug === 'government') {
+    html = text('For Louisiana public entities', 'Get your public website ready for the <em>ADA rule.</em>', '', 620, '--h1:76px') +
+      `<div class="check"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><ul>` +
+      ['Readable text and color contrast', 'Works with a keyboard or screen reader', 'Labeled forms', 'Captions on videos'].map((t) => `<li>${tick}${t}</li>`).join('') +
+      `</ul></div><span class="badge">WCAG 2.1 AA</span></div>`;
+  } else {
+    html = `<p style="padding:40px;font-size:40px">Unknown slug: ${slug}</p>`;
+  }
+  document.body.innerHTML = html;
+
+  const frames = [...document.querySelectorAll('iframe')].map((f) => new Promise((r) => f.addEventListener('load', r)));
+  Promise.all([document.fonts.ready, ...frames, ...[...document.images].map((i) => i.decode().catch(() => {}))])
+    .then(() => { document.documentElement.dataset.ready = 'true'; });
+</script>
+</body>
+</html>
