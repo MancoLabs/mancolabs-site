@@ -15,7 +15,6 @@ initStage();
 initWork();
 initScrollProgress();
 initPress();
-initShimmer();
 initKonami();
 initLogoTaps();
 afterIdle(() => {
@@ -119,7 +118,12 @@ function initBookPage() {
 
 function initWork() {
   const cards = document.querySelectorAll('.work-card');
-  if (cards.length) import('./work/tilt.js').then((m) => m.initTilt(cards));
+  if (cards.length) {
+    import('./work/tilt.js').then((t) => {
+      t.initTilt(cards);
+      t.initCardTransitions(cards);
+    });
+  }
   if (document.querySelector('[data-before-after]')) import('./work/before-after.js').then((m) => m.initBeforeAfter());
   const previews = document.querySelectorAll('[data-lab-preview]');
   if (previews.length) import('./lab/previews.js').then((m) => m.initLabPreviews(previews));
@@ -146,16 +150,6 @@ function initPress() {
   document.addEventListener('animationend', (e) => {
     if (e.animationName === 'btn-ripple') e.target.classList.remove('is-rippling');
   });
-}
-
-// The contact form's border shimmer only runs while the form is on screen.
-function initShimmer() {
-  const els = document.querySelectorAll('.shimmer');
-  if (!els.length || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) en.target.classList.toggle('is-shimmering', en.isIntersecting);
-  });
-  for (const el of els) io.observe(el);
 }
 
 // A slim bar under the header. Browsers with CSS scroll timelines drive it in
@@ -289,8 +283,11 @@ function initReveal() {
   }
   const io = new IntersectionObserver(
     (entries) => {
+      // Blocks that arrive together (a row of cards) follow one another.
+      let n = 0;
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        entry.target.style.transitionDelay = `${Math.min(n++, 4) * 80}ms`;
         entry.target.classList.add('in');
         io.unobserve(entry.target);
       }

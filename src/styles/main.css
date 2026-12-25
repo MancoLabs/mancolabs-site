@@ -119,6 +119,9 @@ p { text-wrap: pretty; }
   .btn { position: relative; overflow: hidden; isolation: isolate; transition: transform 0.15s, scale 0.12s, background-color 0.2s, color 0.2s, border-color 0.2s; }
   /* !important: GSAP writes an inline scale: none on the magnetic buttons. */
   .btn:not([disabled]):active { scale: 0.97 !important; }
+  /* GSAP moves these every frame (motion.js), so CSS must not ease the same transform. */
+  .btn.is-magnetic { transition: scale 0.12s, background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .btn.is-magnetic:not([disabled]):hover { transform: none; }
   .btn { -webkit-tap-highlight-color: transparent; }
   .btn::after {
     content: "";
@@ -147,6 +150,17 @@ p { text-wrap: pretty; }
   .reveal-armed .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .reveal-armed .reveal.in { opacity: 1; transform: none; }
 }
+
+/* Headline reveals (motion.js): each line slides up inside a mask. The extra room
+   keeps the mask from cutting off letters that hang below the line (g, p, y). */
+.hl-mask { padding-block: 0.1em 0.24em; margin-block: -0.1em -0.24em; }
+
+/* A soft green light on an element's border, for the work cards (tilt.js) and the
+   contact form (initShimmer in motion.js). The light is a blurred dot that moves by
+   transform behind a border-shaped mask, so the browser never repaints it. */
+.edge { position: absolute; inset: 0; z-index: 3; padding: 2px; border-radius: inherit; overflow: hidden; pointer-events: none; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.edge i, .shine i { position: absolute; left: 0; top: 0; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2); will-change: transform; }
+.edge i { --dot: 460px; background: radial-gradient(closest-side, var(--accent-text) 25%, transparent); }
 
 /* ── HEADER ──────────────────────────────── */
 .site-header {
@@ -731,38 +745,17 @@ main, .site-footer { position: relative; z-index: 1; }
 .work-card:hover { box-shadow: 8px 12px 0 var(--shadow); }
 @media (prefers-reduced-motion: no-preference) {
   .work-card:hover { transform: translateY(-4px); }
-  /* Pointer tilt (src/work/tilt.js) and a soft highlight that follows it. */
-  .work-card.is-tilting {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
-    transition: transform 0.1s linear, box-shadow 0.25s;
-  }
-  .work-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--paper) 32%, transparent), transparent 55%);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .work-card.is-tilting::before { opacity: 1; }
-  /* The border lights up in green near the pointer. */
-  .work-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    padding: 2px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), var(--accent-text) 20%, transparent 70%);
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .work-card.is-tilting::after { opacity: 1; }
+  /* Pointer tilt, a soft highlight, and a green light on the border, all following
+     the pointer (src/work/tilt.js eases them; CSS only fades the light). */
+  .work-card.is-tilting { transition: box-shadow 0.25s; will-change: transform; }
+  /* Over the picture but behind the words, and softer on dark cards, so the text
+     keeps its contrast. */
+  .shine { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .shine i { --dot: 1100px; background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) var(--shine, 32%), transparent), transparent); }
+  .work-body { z-index: 1; }
+  @media (prefers-color-scheme: dark) { .shine i { --shine: 10%; } }
+  .work-card > .shine, .work-card > .edge { opacity: 0; transition: opacity 0.35s; }
+  .work-card.is-lit > .shine, .work-card.is-lit > .edge { opacity: 1; }
 }
 
 /* Card to case study: the screenshot and title grow into the next page.
@@ -770,6 +763,14 @@ main, .site-footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+/* --shot is set on the box around each picture. The card's picture box and the case
+   study's picture (without its browser bar) are cropped the same way, and titles are
+   only as wide as their text, so the old and new line up instead of showing double. */
+.work-thumb, .browser img { view-transition-name: var(--shot, none); view-transition-class: shot; }
+.work-card h3, .cs-hero h1 { width: fit-content; }
+/* Set on the way out (initCardTransitions in tilt.js): cards that were not clicked stay put. */
+.work-card.vt-off .work-thumb, .work-card.vt-off h3 { view-transition-name: none !important; }
+::view-transition-old(.shot), ::view-transition-new(.shot) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
 .site-header { view-transition-name: site-header; }
 .work-thumb { aspect-ratio: 16 / 10; background: var(--bg-dark); border-bottom: 1px solid var(--border); overflow: hidden; }
@@ -906,9 +907,8 @@ main, .site-footer { position: relative; z-index: 1; }
 .contact-direct .lbl { min-width: 3.6em; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
 
 .contact form { display: grid; gap: 18px; }
-/* The contact form sits in a panel whose border has a slow green shimmer
-   running around it. initShimmer in main.js pauses it when off screen. */
-@property --shimmer-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+/* The contact form sits in a panel with a soft green light that travels around its
+   border at a steady speed. initShimmer in motion.js adds it and pauses it off screen. */
 .shimmer {
   position: relative;
   padding: clamp(20px, 3.5vw, 32px);
@@ -916,22 +916,8 @@ main, .site-footer { position: relative; z-index: 1; }
   border-radius: calc(var(--radius) * 2);
   background: var(--surface);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .shimmer::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 1.5px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: conic-gradient(from var(--shimmer-angle), transparent 0 72%, var(--accent-text) 86%, transparent 100%);
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    animation: shimmer-spin 7s linear infinite paused;
-  }
-  .shimmer.is-shimmering::before { animation-play-state: running; }
-  @keyframes shimmer-spin { to { --shimmer-angle: 360deg; } }
-}
+.shimmer > .edge { inset: -1px; padding: 1.5px; }
+.shimmer > .edge i { --dot: 420px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .form-note { font-size: 0.88rem; color: var(--text-2); }
 #formMsg { font-family: var(--mono); font-size: 0.92rem; min-height: 1.4em; }

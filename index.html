@@ -335,10 +335,10 @@
         <p class="sec-lede">Some sites I built from scratch. Some I upgraded or fixed. Each one says exactly what I did.</p>
       </div>
 
-      <ul class="work-grid reveal" role="list">
-        <li class="work-feature">
+      <ul class="work-grid" role="list">
+        <li class="work-feature reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-chen">
+            <div class="work-thumb" style="--shot: shot-chen">
               <!-- @picture src="work/chen/live-desktop" widths="480,800,1280,1600" sizes="(min-width: 1440px) 806px, (min-width: 1140px) 607px, (min-width: 1000px) 56vw, (min-width: 641px) calc(100vw - 58px), 100vw" alt="" width="1440" height="900" -->
             </div>
             <div class="work-body">
@@ -352,9 +352,9 @@
           </article>
         </li>
 
-        <li class="work-feature">
+        <li class="work-feature reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-tiger-grain-woodworks">
+            <div class="work-thumb" style="--shot: shot-tiger-grain-woodworks">
               <!-- @picture src="work/tiger-grain-woodworks/live-desktop" widths="480,800,1280,1600" sizes="(min-width: 1440px) 806px, (min-width: 1140px) 607px, (min-width: 1000px) 56vw, (min-width: 641px) calc(100vw - 58px), 100vw" alt="" width="1440" height="900" -->
             </div>
             <div class="work-body">
@@ -368,9 +368,9 @@
           </article>
         </li>
 
-        <li>
+        <li class="reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-werla">
+            <div class="work-thumb" style="--shot: shot-werla">
               <!-- @picture src="work/werla/live-desktop" widths="480,800,1280" sizes="(min-width: 1440px) 342px, (min-width: 1140px) 530px, (min-width: 641px) calc(50vw - 40px), 100vw" alt="" width="1440" height="900" -->
             </div>
             <div class="work-body">
@@ -384,9 +384,9 @@
           </article>
         </li>
 
-        <li>
+        <li class="reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-graffiti-grimoire">
+            <div class="work-thumb" style="--shot: shot-graffiti-grimoire">
               <!-- @picture src="work/graffiti-grimoire/live-desktop" widths="480,800,1280" sizes="(min-width: 1440px) 342px, (min-width: 1140px) 530px, (min-width: 641px) calc(50vw - 40px), 100vw" alt="" width="1440" height="900" -->
             </div>
             <div class="work-body">
@@ -400,9 +400,9 @@
           </article>
         </li>
 
-        <li>
+        <li class="reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-analemma">
+            <div class="work-thumb" style="--shot: shot-analemma">
               <!-- @picture src="work/analemma/live-desktop" widths="480,800,1280" sizes="(min-width: 1440px) 342px, (min-width: 1140px) 530px, (min-width: 641px) calc(50vw - 40px), 100vw" alt="" width="1440" height="900" -->
             </div>
             <div class="work-body">
@@ -416,9 +416,9 @@
           </article>
         </li>
 
-        <li>
+        <li class="reveal">
           <article class="work-card">
-            <div class="work-thumb" style="view-transition-name: shot-minicine">
+            <div class="work-thumb" style="--shot: shot-minicine">
               <!-- @picture src="work/minicine/live-desktop" widths="480,800,1280" sizes="(min-width: 1440px) 342px, (min-width: 1140px) 530px, (min-width: 641px) calc(50vw - 40px), 100vw" alt="" width="1100" height="688" -->
             </div>
             <div class="work-body">
@@ -434,7 +434,7 @@
 
         <!-- CARD TEMPLATE: copy this <li>, then make a case study page by copying work/werla/.
              Screenshots: add the site to scripts/capture-screenshots.mjs and run `npm run screenshots`.
-        <li>
+        <li class="reveal">
           <article class="work-card">
             <div class="work-thumb">
               @picture src="work/SLUG/live-desktop" widths="480,800,1280" sizes="(min-width: 1440px) 342px, (min-width: 1140px) 530px, (min-width: 641px) calc(50vw - 40px), 100vw" alt="" width="1440" height="900"
@@ -473,8 +473,8 @@
         <h2 id="reviews-title">What clients say.</h2>
       </div>
 
-      <ul class="quotes reveal" role="list">
-        <li>
+      <ul class="quotes" role="list">
+        <li class="reveal">
           <figure class="quote">
             <blockquote><p>Absolutely amazing work!! Ethan did a website for a nonprofit of mine and absolutely killed it. Very professional and communicative!! Would absolutely recommend him!!</p></blockquote>
             <figcaption>
@@ -484,7 +484,7 @@
           </figure>
         </li>
 
-        <li>
+        <li class="reveal">
           <figure class="quote">
             <blockquote><p>Manco Labs has helped us with both new website design and upgrades and improvements to previously existing sites. Excellent results all around!</p></blockquote>
             <figcaption>
@@ -494,7 +494,7 @@
           </figure>
         </li>
 
-        <li>
+        <li class="reveal">
           <figure class="quote">
             <blockquote><p>It is to be known that Ethan executed the vision for our band website exceptionally quick, and without any need for revision work. He brought new ideas to the table as well, elevating the overall finished result by making it more engaging. His work is highly recommended.</p></blockquote>
             <figcaption>
@@ -506,7 +506,7 @@
 
         <!-- REVIEW TEMPLATE: copy this <li>. The grid is set for three reviews; with a
              different number, change the columns on .quotes in main.css so none is left alone on a row.
-        <li>
+        <li class="reveal">
           <figure class="quote">
             <blockquote><p>EXACT WORDING</p></blockquote>
             <figcaption>

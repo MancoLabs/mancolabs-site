@@ -315,8 +315,8 @@ function startHero() {
             }
           });
           if (desktop) {
-            // Glide between boxes in the right-hand column; shrink while passing behind the cards.
-            if (story.exit > 0) laptop = { ...lerpBox(S, C, ease(story.exit)), s: 1 - 0.92 * Math.sin(Math.PI * story.exit) };
+            // Glide between boxes in the right-hand column; shrink away before passing behind the cards.
+            if (story.exit > 0) laptop = { ...lerpBox(S, C, ease(story.exit)), s: Math.max(0, 1 - 1.12 * Math.sin(Math.PI * story.exit)) };
             else if (story.enter > 0) laptop = { ...lerpBox(A, S, ease(story.enter)), s: 1 };
           } else {
             // Phones: ride up with the assembly box, stay at the top while the text
