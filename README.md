@@ -1,8 +1,18 @@
 # mancolabs-site
 
-The website for **Manco Labs LLC**: affordable, practical software help for local businesses in Shreveport-Bossier. Plain HTML and CSS, built with Vite. A 3D layer (three.js) is added on top as progressive enhancement, and the site works fully without it.
+![The mancolabs.dev homepage: a cursor pushes floating invoices and sticky notes aside beside the headline "I fix, build, and automate the software your business runs on.", then scrolling down gathers the papers into a laptop.](docs/hero.gif)
 
-> **Status:** the redesign is complete on the `redesign` branch and ready to launch. See the launch checklist under "Deploying".
+The website for Manco Labs, which fixes, builds, and automates websites and software for Shreveport-Bossier businesses: [mancolabs.dev](https://mancolabs.dev)
+
+**Built with:**
+- [Vite](https://vite.dev)
+- [Three.js](https://threejs.org)
+- [GSAP](https://gsap.com)
+- [Cloudflare Pages](https://pages.cloudflare.com)
+
+Built with Claude Code. I designed, directed, reviewed, and tested it.
+
+---
 
 ## Results
 
