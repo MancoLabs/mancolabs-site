@@ -130,7 +130,7 @@ In `index.html`, inside `<section id="work">`. There's a commented-out card temp
 3. Copy `work/werla/` to `work/<slug>/` and edit it.
 4. Add the page to `PAGES` in `vite.config.js` and to `public/sitemap.xml`.
 5. Update the "Next project" links at the bottom of the case studies so they still form a loop.
-6. Keep the View Transition names in step. On the card, the `.work-thumb` and the `<h3>` have `style="view-transition-name: shot-SLUG"` and `title-SLUG`. On the case study, the `.browser` frame and the `<h1>` use the same two names. That's what makes the card grow into the page in Chrome, Edge, and Safari. Each name must be unique on its page.
+6. Keep the View Transition names in step. On the card, the `.work-thumb` has `style="--shot: shot-SLUG"` and the `<h3>` has `style="view-transition-name: title-SLUG"`. On the case study, the `.browser` frame and the `<h1>` use the same two names. That's what makes the card grow into the page in Chrome, Edge, and Safari. Each name must be unique on its page.
 
 Cards tilt slightly toward the mouse and show a soft highlight (`src/work/tilt.js`). This is skipped on touch screens and with reduced motion.
 
@@ -223,7 +223,7 @@ On desktop and tablets, `frameState()` in `boot.js` works out, every frame, whic
 3. **`[data-anchor="check"]`:** the website check. The screen shows the visitor's site. On phones the laptop opens when its box comes into view.
 
 **Between the boxes:**
-- **Desktop:** the laptop glides, and it shrinks while passing behind the two service cards.
+- **Desktop:** the laptop glides, and it shrinks away before the two service cards and grows back after them.
 - **Phones:** it moves only while both ends are off screen.
 
 ### Phones: the canvas scrolls with the page
@@ -300,8 +300,11 @@ Run `npm run posters` after you change the hero text, the hero layout, the color
 
 | What | Where | Notes |
 |---|---|---|
-| Headline reveals | `src/anim/motion.js` | Section headings slide up line by line (GSAP SplitText) as they scroll in. Screen readers still get the whole heading. The hero headline uses a CSS-only entrance so it's never delayed. Headings already on screen when the script loads are left alone. |
+| Headline reveals | `src/anim/motion.js` | Section headings slide up line by line (GSAP SplitText) as they scroll in, then go back to plain headings so nothing clips the letters. Screen readers still get the whole heading. The hero headline uses a CSS-only entrance so it's never delayed. Headings already on screen when the script loads are left alone. |
 | Magnetic buttons | `src/anim/motion.js` | Any element with `data-magnetic` leans toward the mouse. Mouse and trackpad only. |
+| Work cards | `src/work/tilt.js` | Cards tilt after the pointer with a soft highlight and a green light on the border. The lights are blurred dots moved by transform behind a mask (`.shine`, `.edge`), so nothing repaints. Mouse and trackpad only. |
+| Contact form light | `initShimmer` in `src/main.js` | A green light travels around the form's border at a steady speed. Same `.edge` mask, moved by transform, paused off screen. |
+| Card to case study | `.work-thumb`, `.browser`, `initWork` in `src/main.js` | Page transitions in Chrome, Edge, and Safari 18.2+. Set the same `--shot: shot-SLUG` on the card's `.work-thumb` and the case study's `.browser`, and the same `view-transition-name: title-SLUG` on both titles. |
 | Scroll progress | `.scroll-progress` in `partials/header.html` | A 2px bar under the header. Driven by CSS scroll timelines where supported, and by a tiny scroll listener elsewhere (Firefox). |
 | About background | `src/three/about-backdrop.js` | Slow noise between `--bg-dark` and `--glow` (dark greens in light mode, greys in dark mode) with a soft glow near the cursor. It has its own canvas inside the section, rendered by the same worker. It's capped so the section's smallest text keeps at least 4.5:1 contrast. |
 | Developer view | `src/devview.js` | Open it with the Konami code (up, up, down, down, left, right, left, right, B, A) or seven quick taps on the header logo on the home page. On the home page the logo scrolls to the top instead of reloading. It shows a 12-column grid (4 on phones), labeled component outlines, and live stats: page FPS, the renderer actually in use and its thread, whether the 3D loop is running or paused, 3D FPS, 3D frame time (95th percentile and worst), frames over 33 ms, draw calls, pixel ratio, LCP, CLS, which browser check matched (Firefox on phones gets the drawings), and the raw user agent. Escape or Close closes it. It loads only when triggered. |

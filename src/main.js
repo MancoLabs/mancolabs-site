@@ -119,7 +119,16 @@ function initBookPage() {
 
 function initWork() {
   const cards = document.querySelectorAll('.work-card');
-  if (cards.length) import('./work/tilt.js').then((m) => m.initTilt(cards));
+  if (cards.length) {
+    import('./work/tilt.js').then((m) => m.initTilt(cards));
+    // Page transitions: only the card being opened (or returned from) moves.
+    const only = (url) => {
+      const path = url ? new URL(url).pathname : '';
+      for (const card of cards) card.classList.toggle('vt-off', card.querySelector('h3 a')?.pathname !== path);
+    };
+    addEventListener('pageswap', (e) => { if (e.viewTransition) only(e.activation?.entry?.url); });
+    addEventListener('pagereveal', (e) => { if (e.viewTransition) only(window.navigation?.activation?.from?.url); });
+  }
   if (document.querySelector('[data-before-after]')) import('./work/before-after.js').then((m) => m.initBeforeAfter());
   const previews = document.querySelectorAll('[data-lab-preview]');
   if (previews.length) import('./lab/previews.js').then((m) => m.initLabPreviews(previews));
@@ -148,14 +157,42 @@ function initPress() {
   });
 }
 
-// The contact form's border shimmer only runs while the form is on screen.
+// The light that travels around the contact form's border. It moves by transform
+// only, so it costs the page almost nothing, and it pauses while off screen. Its
+// time on each side matches that side's length, so the speed never changes.
 function initShimmer() {
-  const els = document.querySelectorAll('.shimmer');
-  if (!els.length || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) en.target.classList.toggle('is-shimmering', en.isIntersecting);
-  });
-  for (const el of els) io.observe(el);
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of document.querySelectorAll('.shimmer')) {
+    const ring = document.createElement('span');
+    const dot = document.createElement('i');
+    ring.className = 'edge';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.append(dot);
+    el.append(ring);
+    let run = null;
+    let visible = false;
+    const lay = () => {
+      const w = ring.offsetWidth;
+      const h = ring.offsetHeight;
+      if (!w || !h) return;
+      const at = run?.effect.getComputedTiming().progress ?? 0;
+      const lap = 2 * (w + h);
+      const stops = [[0, 0, 0], [w, 0, w], [w, h, w + h], [0, h, 2 * w + h], [0, 0, lap]];
+      run?.cancel();
+      run = dot.animate(
+        stops.map(([x, y, d]) => ({ transform: `translate(${x}px, ${y}px)`, offset: d / lap })),
+        { duration: (lap / 260) * 1000, iterations: Infinity },
+      );
+      run.currentTime = at * (lap / 260) * 1000;
+      if (!visible) run.pause();
+    };
+    new ResizeObserver(lay).observe(ring);
+    new IntersectionObserver((entries) => {
+      visible = entries.at(-1).isIntersecting;
+      if (visible) run?.play();
+      else run?.pause();
+    }).observe(el);
+  }
 }
 
 // A slim bar under the header. Browsers with CSS scroll timelines drive it in
@@ -289,8 +326,11 @@ function initReveal() {
   }
   const io = new IntersectionObserver(
     (entries) => {
+      // Blocks that arrive together (a row of cards) follow one another.
+      let n = 0;
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
+        entry.target.style.transitionDelay = `${Math.min(n++, 4) * 80}ms`;
         entry.target.classList.add('in');
         io.unobserve(entry.target);
       }

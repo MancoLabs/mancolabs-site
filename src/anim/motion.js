@@ -24,14 +24,17 @@ function initHeadlines() {
     SplitText.create(el, {
       type: 'lines',
       mask: 'lines',
+      linesClass: 'hl',
       autoSplit: true,
       onSplit: (self) =>
         gsap.from(self.lines, {
-          yPercent: 110,
+          yPercent: 135,
           duration: 0.9,
           ease: 'expo.out',
           stagger: 0.08,
           scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+          // Back to a plain heading, so no mask is left around the letters.
+          onComplete: () => self.revert(),
         }),
     });
   }
@@ -40,15 +43,31 @@ function initHeadlines() {
 // Buttons lean toward the pointer while it's over them, then spring back.
 function initMagnetic() {
   for (const btn of document.querySelectorAll('[data-magnetic]')) {
-    const x = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
-    const y = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
+    const to = {
+      x: gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' }),
+      y: gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' }),
+    };
+    btn.classList.add('is-magnetic');
+    let back = null;
+    const pull = (axis, value) => {
+      // Coming back mid-spring: carry on from where the button is now.
+      if (back) to[axis](value, gsap.getProperty(btn, axis));
+      else to[axis](value);
+    };
     btn.addEventListener('pointermove', (e) => {
+      back?.pause();
+      // Where the button rests, without its own lean, so it never chases itself.
       const r = btn.getBoundingClientRect();
-      x(((e.clientX - r.left) / r.width - 0.5) * Math.min(14, r.width * 0.12));
-      y(((e.clientY - r.top) / r.height - 0.5) * 10);
+      const left = r.left - gsap.getProperty(btn, 'x');
+      const top = r.top - gsap.getProperty(btn, 'y');
+      pull('x', ((e.clientX - left) / r.width - 0.5) * Math.min(14, r.width * 0.12));
+      pull('y', ((e.clientY - top) / r.height - 0.5) * 10 - 2);
+      back = null;
     });
     btn.addEventListener('pointerleave', () => {
-      gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
+      to.x.tween.pause();
+      to.y.tween.pause();
+      back = gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)', overwrite: false });
     });
   }
 }

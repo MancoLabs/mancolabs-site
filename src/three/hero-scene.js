@@ -24,7 +24,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
-const easeOutBack = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+const easeOutBack = (t, s = 1.70158) => 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function mulberry32(seed) {
@@ -526,9 +526,9 @@ export class HeroScene {
     this.toWorld(R.x + R.w / 2, R.y + R.h / 2, 0, view, this.laptop.position).sub(center);
     this.body.scale.y = Math.max(0.02, fuse);
     this.lid.rotation.x = -open * LID_OPEN;
-    this.laptop.visible = fuse > 0 && scale > 1e-3;
+    this.laptop.visible = fuse > 0 && (R.s ?? 1) > 0.03; // gone before it is a speck
     this.updatePieces(story.build, u.grid.value);
-    this.updateAutomate(time, story.auto, exitHide);
+    this.updateAutomate(time, story.auto, exitHide, smooth(0, 0.12, story.exit));
     this.laptop.updateMatrixWorld(true);
     this._laptopQ.setFromEuler(this.laptop.rotation);
 
@@ -607,9 +607,12 @@ export class HeroScene {
     if (!show) return;
     this.pieces.forEach((pc, i) => {
       const q = clamp01((build - pc.delay) / 0.24);
-      const pos = this._p.lerpVectors(pc.start, pc.landed, easeOutBack(q));
+      // A small overshoot across the screen, but never through it: past the glass
+      // a piece would vanish behind the laptop.
+      const pos = this._p.lerpVectors(pc.start, pc.landed, easeOutBack(q, 1.1));
+      pos.z = lerp(pc.start.z, pc.landed.z, easeOutCubic(q));
       const rot = this._q.copy(pc.q).slerp(this._ident, easeOutCubic(q));
-      const s = q > 0 ? 1 : 1e-4;
+      const s = Math.max(1e-4, easeOutCubic(clamp01(q / 0.35)));
       this._s.copy(pc.size).multiplyScalar(s).setZ(1);
       this._m.compose(pos, rot, this._s);
       this.pieceMesh.setMatrixAt(i, this._m);
@@ -617,7 +620,7 @@ export class HeroScene {
     this.pieceMesh.instanceMatrix.needsUpdate = true;
   }
 
-  updateAutomate(time, auto, exitHide) {
+  updateAutomate(time, auto, exitHide, linkHide) {
     let any = 0;
     this.iconTargets.forEach((target, i) => {
       const p = smooth(0.06 + i * 0.06, 0.4 + i * 0.06, auto) * (1 - exitHide);
@@ -625,13 +628,13 @@ export class HeroScene {
       const e = easeOutCubic(p);
       const pos = this._p.lerpVectors(this.screenCenter, target, e);
       pos.y += Math.sin(time * 1.2 + i * 1.7) * 0.04 * e;
-      this._s.setScalar(Math.max(e, 1e-4));
+      this._s.setScalar(Math.max(easeOutBack(p, 1.4), 1e-4));
       this._m.compose(pos, this._ident, this._s);
       this.iconMesh.setMatrixAt(i, this._m);
     });
     this.iconMesh.instanceMatrix.needsUpdate = true;
     this.links.forEach((link, i) => {
-      link.reveal.value = smooth(0.32 + i * 0.04, 0.64 + i * 0.04, auto) * (1 - exitHide);
+      link.reveal.value = smooth(0.32 + i * 0.04, 0.64 + i * 0.04, auto) * (1 - linkHide);
     });
     this.auto.visible = any > 0.001;
   }
