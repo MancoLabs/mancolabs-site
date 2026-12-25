@@ -1,4 +1,5 @@
-// Scroll-in headline reveals and magnetic buttons. Loaded after the page is
+// Scroll-in headline reveals, magnetic buttons, and the contact form's border
+// light. Loaded after the page is
 // idle, never with reduced motion. Everything here is decoration: without it
 // the headings and buttons simply sit still.
 import { gsap } from 'gsap';
@@ -11,6 +12,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function initMotion() {
   initHeadlines();
+  initShimmer();
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) initMagnetic();
 }
 
@@ -69,5 +71,42 @@ function initMagnetic() {
       to.y.tween.pause();
       back = gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)', overwrite: false });
     });
+  }
+}
+
+// The light that travels around the contact form's border. It moves by transform
+// only, so it costs the page almost nothing, and it pauses while off screen. Its
+// time on each side matches that side's length, so the speed never changes.
+function initShimmer() {
+  for (const el of document.querySelectorAll('.shimmer')) {
+    const ring = document.createElement('span');
+    const dot = document.createElement('i');
+    ring.className = 'edge';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.append(dot);
+    el.append(ring);
+    let run = null;
+    let visible = false;
+    const lay = () => {
+      const w = ring.offsetWidth;
+      const h = ring.offsetHeight;
+      if (!w || !h) return;
+      const at = run?.effect.getComputedTiming().progress ?? 0;
+      const lap = 2 * (w + h);
+      const stops = [[0, 0, 0], [w, 0, w], [w, h, w + h], [0, h, 2 * w + h], [0, 0, lap]];
+      run?.cancel();
+      run = dot.animate(
+        stops.map(([x, y, d]) => ({ transform: `translate(${x}px, ${y}px)`, offset: d / lap })),
+        { duration: (lap / 260) * 1000, iterations: Infinity },
+      );
+      run.currentTime = at * (lap / 260) * 1000;
+      if (!visible) run.pause();
+    };
+    new ResizeObserver(lay).observe(ring);
+    new IntersectionObserver((entries) => {
+      visible = entries.at(-1).isIntersecting;
+      if (visible) run?.play();
+      else run?.pause();
+    }).observe(el);
   }
 }

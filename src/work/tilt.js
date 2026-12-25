@@ -67,6 +67,16 @@ export function initTilt(cards) {
   }
 }
 
+// Page transitions: only the card being opened, or returned from, moves.
+export function initCardTransitions(cards) {
+  const only = (url) => {
+    const path = url ? new URL(url).pathname : '';
+    for (const card of cards) card.classList.toggle('vt-off', card.querySelector('h3 a')?.pathname !== path);
+  };
+  addEventListener('pageswap', (e) => { if (e.viewTransition) only(e.activation?.entry?.url); });
+  addEventListener('pagereveal', (e) => { if (e.viewTransition) only(window.navigation?.activation?.from?.url); });
+}
+
 function light(name) {
   const el = document.createElement('span');
   el.className = name;

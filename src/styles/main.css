@@ -156,7 +156,7 @@ p { text-wrap: pretty; }
 .hl-mask { padding-block: 0.1em 0.24em; margin-block: -0.1em -0.24em; }
 
 /* A soft green light on an element's border, for the work cards (tilt.js) and the
-   contact form (initShimmer in main.js). The light is a blurred dot that moves by
+   contact form (initShimmer in motion.js). The light is a blurred dot that moves by
    transform behind a border-shaped mask, so the browser never repaints it. */
 .edge { position: absolute; inset: 0; z-index: 3; padding: 2px; border-radius: inherit; overflow: hidden; pointer-events: none; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 .edge i, .shine i { position: absolute; left: 0; top: 0; width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2); will-change: transform; }
@@ -768,7 +768,7 @@ main, .site-footer { position: relative; z-index: 1; }
    only as wide as their text, so the old and new line up instead of showing double. */
 .work-thumb, .browser img { view-transition-name: var(--shot, none); view-transition-class: shot; }
 .work-card h3, .cs-hero h1 { width: fit-content; }
-/* Set on the way out (initWork in main.js): cards that were not clicked stay put. */
+/* Set on the way out (initCardTransitions in tilt.js): cards that were not clicked stay put. */
 .work-card.vt-off .work-thumb, .work-card.vt-off h3 { view-transition-name: none !important; }
 ::view-transition-old(.shot), ::view-transition-new(.shot) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -908,7 +908,7 @@ main, .site-footer { position: relative; z-index: 1; }
 
 .contact form { display: grid; gap: 18px; }
 /* The contact form sits in a panel with a soft green light that travels around its
-   border at a steady speed. initShimmer in main.js adds it and pauses it off screen. */
+   border at a steady speed. initShimmer in motion.js adds it and pauses it off screen. */
 .shimmer {
   position: relative;
   padding: clamp(20px, 3.5vw, 32px);
