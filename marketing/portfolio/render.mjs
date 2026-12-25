@@ -5,7 +5,8 @@
 //   2. Pulls WERLA's old theme from git (the portfolio screenshots before the
 //      redesign) for a before-and-after image.
 //   3. Lays each one out with frame.html.
-// Usage: node marketing/portfolio/render.mjs [--keep-captures]
+// Usage: node marketing/portfolio/render.mjs [slug ...] [--keep-captures]
+//   With slugs, only those projects are captured and laid out; the others stay as they are.
 import { chromium, devices } from 'playwright-core';
 import sharp from 'sharp';
 import { createServer } from 'node:http';
@@ -24,9 +25,16 @@ const SITES = [
   { slug: 'analemma', url: 'https://analemma.us/' },
   // minicine.org's layout is fixed-width and leaves 1440px mostly empty.
   { slug: 'minicine', url: 'https://www.minicine.org/', desktopWidth: 1100 },
+  // The home page as it first loads: no Bandcamp player until someone presses play.
+  { slug: 'graffiti-grimoire', url: 'https://graffitigrimoire.com/' },
 ];
 // The last commit with WERLA's old theme in the portfolio (captured October 12, 2026).
 const WERLA_BEFORE = 'c69d11b';
+
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const sites = only.length ? SITES.filter((s) => only.includes(s.slug)) : SITES;
+if (only.length && sites.length !== only.length) throw new Error(`Unknown slug. Known: ${SITES.map((s) => s.slug).join(', ')}`);
+const withWerla = sites.some((s) => s.slug === 'werla');
 
 await mkdir(RAW, { recursive: true });
 await mkdir(REVIEW, { recursive: true });
@@ -34,7 +42,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 // 1. Fresh captures.
 if (!process.argv.includes('--keep-captures')) {
-  for (const s of SITES) {
+  for (const s of sites) {
     for (const kind of ['desktop', 'mobile']) {
       const w = s.desktopWidth ?? 1440;
       const opts = kind === 'desktop'
@@ -65,7 +73,7 @@ if (!process.argv.includes('--keep-captures')) {
 }
 
 // 2. WERLA's old theme, from git.
-for (const [file, out] of [['live-desktop-1600.webp', 'werla-before-desktop.png'], ['live-mobile-600.webp', 'werla-before-mobile.png']]) {
+if (withWerla) for (const [file, out] of [['live-desktop-1600.webp', 'werla-before-desktop.png'], ['live-mobile-600.webp', 'werla-before-mobile.png']]) {
   const buf = execFileSync('git', ['show', `${WERLA_BEFORE}:src/assets/work/werla/${file}`], { cwd: ROOT, maxBuffer: 20 * 1024 * 1024 });
   await sharp(buf).png().toFile(join(RAW, out));
 }
@@ -86,8 +94,8 @@ const server = createServer(async (req, res) => {
 const port = server.address().port;
 
 const JOBS = [
-  ...SITES.map((s) => ({ query: `slug=${s.slug}`, out: `${s.slug}-1600x1200.png` })),
-  { query: 'slug=werla&ba=1', out: 'werla-before-after-1600x1200.png' },
+  ...sites.map((s) => ({ query: `slug=${s.slug}`, out: `${s.slug}-1600x1200.png` })),
+  ...(withWerla ? [{ query: 'slug=werla&ba=1', out: 'werla-before-after-1600x1200.png' }] : []),
 ];
 for (const job of JOBS) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, colorScheme: 'light' });

@@ -19,6 +19,7 @@ const SHOTS = [
   { slug: 'werla', name: 'live', url: 'https://werla.net/' },
   // The home page as it first loads: no Bandcamp player until someone presses play.
   { slug: 'graffiti-grimoire', name: 'live', url: 'https://graffitigrimoire.com/' },
+  { slug: 'tiger-grain-woodworks', name: 'live', url: 'https://tigergrainwoodworks.com/' },
 ];
 
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 };

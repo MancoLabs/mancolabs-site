@@ -134,7 +134,7 @@ In `index.html`, inside `<section id="work">`. There's a commented-out card temp
 
 Cards tilt slightly toward the mouse and show a soft highlight (`src/work/tilt.js`). This is skipped on touch screens and with reduced motion.
 
-The grid holds five cards. The first card's `<li>` has the `work-feature` class (CHEN), so it fills the top row: screenshot beside the text from 1000px wide, stacked like the others under that. The other four sit below it: four across from 1440px wide (the grid grows past the page width to fit them, centered), two rows of two below that, and one per row on phones. No card is ever alone on a row from 320px to 1920px. Below 1440px, four across would squeeze the descriptions to under 30 characters a line. Adding or removing a card changes that math, so revisit `.work-grid` and `.work-feature` in `main.css` when you do. The card images' `sizes` attributes match these widths; the featured card has its own.
+The grid holds six cards. The first two cards' `<li>`s have the `work-feature` class (CHEN and Tiger Grain Woodworks), so each fills a row: screenshot beside the text from 1000px wide, stacked like the others under that. The other four sit below them: four across from 1440px wide (the grid grows past the page width to fit them, centered), two rows of two below that, and one per row on phones. No card is ever alone on a row from 320px to 1920px. Below 1440px, four across would squeeze the descriptions to under 30 characters a line. Adding or removing a card changes that math, so revisit `.work-grid` and `.work-feature` in `main.css` when you do. The card images' `sizes` attributes match these widths; the featured cards have their own.
 
 ### Reviews
 
@@ -531,12 +531,13 @@ The visitor types a domain (or pastes an email address or web address; only the 
    | `demo` | Live demo address ("Try it") |
    | `code` | GitHub repo address ("Code") |
    | `alt` | Describes the still, which is the first frame of the loop |
+   | `toggle` | Optional. The corner for the pause and play button: `bottom-right` (the default), `bottom-left`, `top-right`, or `top-left`. Use it when the button would cover something in the app (Sunday Line's is `bottom-left`, off its orange "+" button). |
 
 2. Run `npm run lab-previews -- <slug>`. It opens the live demo in Chrome, records about 8 seconds at 1440 by 900, and writes to `src/assets/lab/<slug>/`:
    - `still-480/800/1200.avif` and `.webp`: the loop's first frame.
    - `loop.mp4` (H.264) and `loop.webm` (AV1), 960 by 600, muted. The last half second fades into the first, so the loop has no seam. The AV1 file is dropped when it isn't smaller than the MP4 (fine noise like pixel stars can do that), and the page then offers just the MP4.
 
-   A project that moves on its own needs nothing more. To click or move something on camera, add a recipe for its slug to `RECIPES` in `scripts/capture-lab-previews.mjs`. A recipe can also zoom in on a narrow app with a smaller 16:10 `viewport` (Earcade uses 1024 by 640), run a script before the page's own (`init`; Earcade seeds `Math.random` so its round asks the same questions every time), and throw a take away by returning false from `play` (Earcade records again unless the round shows both a right answer and a miss). Needs ffmpeg with libsvtav1 and libx264 on your PATH.
+   A project that moves on its own needs nothing more. To click or move something on camera, add a recipe for its slug to `RECIPES` in `scripts/capture-lab-previews.mjs`. A recipe can also zoom in on a narrow app with a smaller 16:10 `viewport` (Earcade uses 1024 by 640), run a script before the page's own (`init`; Earcade seeds `Math.random` so its round asks the same questions every time), and throw a take away by returning false from `play` (Earcade records again unless the round shows both a right answer and a miss). For a demo with a beat, `loop` sets the loop's exact length, taken from the end of the recording, and `cut` replaces the crossfade with a straight cut (Insert Rhyme loops exactly three bars and cuts on a bar line, so the seam looks like any other bar change). For a map, `play` can list stretches to leave out in `this.skip`, so the video holds the last frame before a stretch and then shows the finished screen (Sunday Line stays on the national map until the road's tiles are drawn, then cuts to the road and its score card). Needs ffmpeg with libsvtav1 and libx264 on your PATH.
 3. Rebuild. A project with no loop yet shows just its still.
 
 **How the loops behave** (`src/lab/previews.js`):

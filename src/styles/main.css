@@ -114,6 +114,28 @@ p { text-wrap: pretty; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 @media (prefers-reduced-motion: no-preference) {
   .btn:not([disabled]):hover { transform: translateY(-2px); }
+  /* Press: a small squeeze (scale, so it stacks with the magnetic pull's transform)
+     and a ripple from the tap point. initPress in main.js sets --px, --py, --rs. */
+  .btn { position: relative; overflow: hidden; isolation: isolate; transition: transform 0.15s, scale 0.12s, background-color 0.2s, color 0.2s, border-color 0.2s; }
+  /* !important: GSAP writes an inline scale: none on the magnetic buttons. */
+  .btn:not([disabled]):active { scale: 0.97 !important; }
+  .btn { -webkit-tap-highlight-color: transparent; }
+  .btn::after {
+    content: "";
+    position: absolute;
+    left: var(--px, 50%);
+    top: var(--py, 50%);
+    z-index: -1;
+    width: var(--rs, 0);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn.is-rippling::after { animation: btn-ripple 0.65s ease-out; }
+  @keyframes btn-ripple { from { scale: 0; opacity: 0.32; } 45% { opacity: 0.26; } to { scale: 1; opacity: 0; } }
 }
 
 /* ── MOTION ──────────────────────────────── */
@@ -684,8 +706,8 @@ main, .site-footer { position: relative; z-index: 1; }
     margin-inline: calc((100% - var(--grid-w)) / 2);
   }
 }
-/* Five cards: the featured one (CHEN) fills the top row, so the other four sit
-   below as two rows of two, or four across on wide screens, and no card is ever
+/* Six cards: the two featured ones (CHEN and Tiger Grain Woodworks) each fill a
+   row, so the other four sit below as two rows of two, or four across on wide screens, and no card is ever
    alone on a row. Screenshot beside the text from 1000px; stacked under that. */
 @media (min-width: 641px) { .work-feature { grid-column: 1 / -1; } }
 @media (min-width: 1000px) {
@@ -725,6 +747,22 @@ main, .site-footer { position: relative; z-index: 1; }
     transition: opacity 0.3s;
   }
   .work-card.is-tilting::before { opacity: 1; }
+  /* The border lights up in green near the pointer. */
+  .work-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), var(--accent-text) 20%, transparent 70%);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .work-card.is-tilting::after { opacity: 1; }
 }
 
 /* Card to case study: the screenshot and title grow into the next page.
@@ -868,6 +906,32 @@ main, .site-footer { position: relative; z-index: 1; }
 .contact-direct .lbl { min-width: 3.6em; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
 
 .contact form { display: grid; gap: 18px; }
+/* The contact form sits in a panel whose border has a slow green shimmer
+   running around it. initShimmer in main.js pauses it when off screen. */
+@property --shimmer-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.shimmer {
+  position: relative;
+  padding: clamp(20px, 3.5vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--shimmer-angle), transparent 0 72%, var(--accent-text) 86%, transparent 100%);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: shimmer-spin 7s linear infinite paused;
+  }
+  .shimmer.is-shimmering::before { animation-play-state: running; }
+  @keyframes shimmer-spin { to { --shimmer-angle: 360deg; } }
+}
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .form-note { font-size: 0.88rem; color: var(--text-2); }
 #formMsg { font-family: var(--mono); font-size: 0.92rem; min-height: 1.4em; }
@@ -939,10 +1003,11 @@ main, .site-footer { position: relative; z-index: 1; }
 
 /* ── REVIEWS ─────────────────────────────── */
 /* One figure.quote per review: in the homepage's .quotes list, and on its case study
-   inside .cs-body.cs-quote. The list fits any number: as many columns as fit at
-   340px or wider, one per row on phones. */
+   inside .cs-body.cs-quote. The list is set for three reviews: one per row until all
+   three fit side by side, so none is ever left alone on a row. */
 .reviews { border-top: 1px solid var(--hairline); }
-.quotes { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.quotes { list-style: none; display: grid; gap: 24px; }
+@media (min-width: 1000px) { .quotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .quote {
   height: 100%;
   display: flex;
@@ -989,6 +1054,8 @@ main, .site-footer { position: relative; z-index: 1; }
   background: color-mix(in srgb, var(--ink) 82%, transparent); color: var(--paper);
   cursor: pointer; transition: background-color 0.2s;
 }
+.lab-toggle[data-corner^="top"] { top: 10px; bottom: auto; }
+.lab-toggle[data-corner$="left"] { left: 10px; right: auto; }
 .lab-toggle:hover { background: var(--ink); }
 .lab-toggle:focus-visible { outline: 3px solid var(--paper); outline-offset: 0; box-shadow: 0 0 0 6px var(--ink); }
 .lab-toggle svg { width: 14px; height: 14px; fill: currentColor; }

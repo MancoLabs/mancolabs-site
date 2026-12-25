@@ -14,6 +14,8 @@ initTools();
 initStage();
 initWork();
 initScrollProgress();
+initPress();
+initShimmer();
 initKonami();
 initLogoTaps();
 afterIdle(() => {
@@ -121,6 +123,39 @@ function initWork() {
   if (document.querySelector('[data-before-after]')) import('./work/before-after.js').then((m) => m.initBeforeAfter());
   const previews = document.querySelectorAll('[data-lab-preview]');
   if (previews.length) import('./lab/previews.js').then((m) => m.initLabPreviews(previews));
+}
+
+// Buttons: a soft ripple spreads from where they're pressed (see .btn::after
+// in main.css). Skipped with reduced motion, where the CSS hides it anyway.
+function initPress() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest?.('.btn');
+    if (!btn || btn.disabled) return;
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const size = 2 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    btn.style.setProperty('--px', `${x}px`);
+    btn.style.setProperty('--py', `${y}px`);
+    btn.style.setProperty('--rs', `${size}px`);
+    btn.classList.remove('is-rippling');
+    void btn.offsetWidth; // restart the animation on quick repeat taps
+    btn.classList.add('is-rippling');
+  }, { passive: true });
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName === 'btn-ripple') e.target.classList.remove('is-rippling');
+  });
+}
+
+// The contact form's border shimmer only runs while the form is on screen.
+function initShimmer() {
+  const els = document.querySelectorAll('.shimmer');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) en.target.classList.toggle('is-shimmering', en.isIntersecting);
+  });
+  for (const el of els) io.observe(el);
 }
 
 // A slim bar under the header. Browsers with CSS scroll timelines drive it in

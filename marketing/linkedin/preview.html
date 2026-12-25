@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LinkedIn banner preview</title>
+<!-- Review mock-ups for the LinkedIn banner, rendered by render.mjs into .cache/review/linkedin/.
+     ?theme=light|dark picks the banner; ?view=desktop|phone|guides picks the mock-up.
+     The page around the banner is a plain stand-in for LinkedIn, with a mock logo circle. -->
+<link rel="stylesheet" href="/src/styles/fonts.css" />
+<link rel="stylesheet" href="/src/styles/tokens.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--sans); background: #F4F2EE; color: #191919; -webkit-font-smoothing: antialiased; }
+  .bar { background: #E2E0DC; border-radius: 999px; }
+  .logo { position: absolute; border-radius: 50%; background: var(--paper); border: 4px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); display: grid; place-items: center; }
+  .logo svg { width: 52%; height: 52%; }
+
+  /* Desktop: a company page card, 1128 wide like LinkedIn's. */
+  .desk { width: 1200px; padding: 36px; }
+  .desk .card { position: relative; width: 1128px; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+  .desk .cover { display: block; width: 1128px; height: 191px; }
+  .desk .logo { left: 24px; top: 119px; width: 136px; height: 136px; }
+  .desk .info { padding: 74px 24px 24px; display: grid; gap: 10px; }
+  .desk h2 { font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
+
+  /* Phone: 390 wide; the banner cropped to its center 900 pixels. */
+  .phone { width: 430px; padding: 20px; }
+  .phone .screen { position: relative; width: 390px; background: #fff; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 8px #1b1b1b; }
+  .phone .appbar { height: 46px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .phone .crop { position: relative; width: 390px; overflow: hidden; }
+  .phone .crop img { display: block; position: relative; }
+  .phone .logo { left: 16px; width: 76px; height: 76px; border-width: 3px; }
+  .phone .info { padding: 48px 16px 22px; display: grid; gap: 9px; }
+  .phone h2 { font-size: 20px; font-weight: 650; }
+
+  /* Guides: the banner at 1128x191 with the safe zones drawn on. */
+  .guides { position: relative; width: 1128px; height: 191px; margin: 30px 36px 50px; }
+  .guides img { display: block; width: 1128px; height: 191px; }
+  .zone { position: absolute; }
+  .no { background: repeating-linear-gradient(135deg, rgba(200, 40, 40, 0.16) 0 6px, rgba(200, 40, 40, 0.05) 6px 12px); }
+  .safe { border: 2px solid #1f6feb; }
+  .crop-line { border-left: 2px dashed #e36209; top: -12px; bottom: -12px; }
+  .label { position: absolute; font: 600 11px/1.2 var(--sans); color: #444; background: rgba(255,255,255,0.85); padding: 2px 5px; border-radius: 3px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  const view = q.get('view') || 'desktop';
+  const src = `banner-${theme}-2256x382.png`;
+  const mark = `<svg viewBox="287 41 106 109" fill="none" aria-hidden="true"><path d="M 308,112 C 320,121 358,104 373,112 L 386,138 Q 389,145 377,145 L 303,145 Q 291,145 295,138 Z" fill="#7AAD80" opacity="0.4"/><path d="M 323,45 L 323,80 L 295,138 Q 291,145 303,145 L 377,145 Q 389,145 386,138 L 357,80 L 357,45" stroke="#7AAD80" stroke-width="8" stroke-linejoin="round"/></svg>`;
+  const PHONE_KEEP = 900; // design pixels a phone shows, centered
+  const root = document.getElementById('root');
+
+  if (view === 'desktop') {
+    root.innerHTML = `<div class="desk"><div class="card">
+      <img class="cover" src="${src}" alt="">
+      <div class="logo">${mark}</div>
+      <div class="info"><h2>Manco Labs</h2><div class="bar" style="width:420px;height:12px"></div><div class="bar" style="width:260px;height:12px"></div>
+      <div style="display:flex;gap:10px;margin-top:8px"><div class="bar" style="width:110px;height:34px;background:#0a66c2"></div><div class="bar" style="width:110px;height:34px"></div></div></div>
+    </div></div>`;
+  } else if (view === 'phone') {
+    const s = 390 / PHONE_KEEP, h = 191 * s;
+    root.innerHTML = `<div class="phone"><div class="screen">
+      <div class="appbar"><div class="bar" style="width:26px;height:26px"></div><div class="bar" style="flex:1;height:30px"></div></div>
+      <div class="crop" style="height:${h}px"><img src="${src}" alt="" style="width:${1128 * s}px;height:${h}px;left:${-((1128 - PHONE_KEEP) / 2) * s}px"></div>
+      <div class="logo" style="top:${46 + h - 38}px">${mark}</div>
+      <div class="info"><h2>Manco Labs</h2><div class="bar" style="width:260px;height:10px"></div><div class="bar" style="width:180px;height:10px"></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><div class="bar" style="flex:1;height:32px;background:#0a66c2"></div><div class="bar" style="flex:1;height:32px"></div></div></div>
+    </div></div>`;
+  } else {
+    const side = (1128 - PHONE_KEEP) / 2;
+    root.innerHTML = `<div class="guides"><img src="${src}" alt="">
+      <div class="zone no" style="left:0;top:0;width:376px;height:191px"></div>
+      <div class="zone no" style="left:376px;top:160px;width:752px;height:31px"></div>
+      <div class="zone no" style="left:960px;top:120px;width:168px;height:40px"></div>
+      <div class="zone safe" style="left:380px;top:0;width:520px;height:160px"></div>
+      <div class="zone crop-line" style="left:${side}px"></div><div class="zone crop-line" style="left:${1128 - side}px"></div>
+      <span class="label" style="left:6px;top:196px">Left third: logo and phone crop</span>
+      <span class="label" style="left:384px;top:196px">Bottom strip</span>
+      <span class="label" style="left:880px;top:196px">Lower-right: LinkedIn says keep clear</span>
+      <span class="label" style="left:384px;top:-20px">Text and laptop: x 380 to 900</span>
+      <span class="label" style="left:${side + 4}px;top:-20px">Phone crop (center 900 px)</span>
+    </div>`;
+  }
+  Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { document.documentElement.dataset.ready = 'true'; });
+</script>
+</body>
+</html>
